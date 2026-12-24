@@ -1,0 +1,11 @@
+@LeaveManagement.Api_HostAddress = http://localhost:5276
+
+GET {{LeaveManagement.Api_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{LeaveManagement.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leave Request Management</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --err-bg: #fee2e2;
+      --err-text: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 960px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .role-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--surface);
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+    .card h2 { margin-top: 0; font-size: 1.125rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+    input, select, button {
+      font: inherit;
+      padding: 0.5rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    input, select { width: 100%; background: #fff; }
+    button {
+      cursor: pointer;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 500;
+    }
+    button:hover { background: var(--primary-hover); }
+    button.approve { background: var(--success); }
+    button.reject { background: var(--danger); }
+    button.sm { padding: 0.3rem 0.6rem; font-size: 0.82rem; }
+    .alert {
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      display: none;
+    }
+    .alert.error { display: block; background: var(--err-bg); color: var(--err-text); }
+    .alert.success { display: block; background: var(--ok-bg); color: var(--ok-text); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.6rem 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .badge-0 { background: var(--warn-bg); color: var(--warn-text); }
+    .badge-1 { background: var(--ok-bg); color: var(--ok-text); }
+    .badge-2 { background: var(--err-bg); color: var(--err-text); }
+    .actions { display: flex; gap: 0.4rem; align-items: center; }
+    .comment-input { width: 130px; padding: 0.25rem 0.45rem; font-size: 0.82rem; }
+    .meta { color: var(--muted); font-size: 0.78rem; }
+    details.policy-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1.25rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    details.policy-card summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+    }
+    details.policy-card ul { margin: 0.5rem 0 0 1.2rem; padding: 0; }
+    .balance-box {
+      margin-top: 0.9rem;
+      padding: 0.75rem 1rem;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.88rem;
+    }
+    .balance-stats { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .balance-stats strong { color: var(--text); }
+    .policy-note { color: var(--muted); font-size: 0.82rem; width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Leave Request Management</h1>
+      <div class="role-bar">
+        <label for="roleSelect" style="margin:0">Active View:</label>
+        <select id="roleSelect" style="width:auto">
+          <option value="Employee">Employee</option>
+          <option value="Manager">Manager</option>
+          <option value="HR">HR</option>
+        </select>
+      </div>
+    </header>
+
+    <div id="alertBox" class="alert"></div>
+
+    <section id="employeeSection" class="card">
+      <h2>Submit Leave Request</h2>
+      <form id="leaveForm">
+        <div class="grid">
+          <div>
+            <label for="leaveType">Leave Type</label>
+            <select id="leaveType">
+              <option value="Annual">Annual</option>
+              <option value="Sick">Sick</option>
+              <option value="Casual">Casual</option>
+            </select>
+          </div>
+          <div>
+            <label for="startDate">Start Date</label>
+            <input id="startDate" type="date" required />
+          </div>
+          <div>
+            <label for="endDate">End Date</label>
+            <input id="endDate" type="date" required />
+          </div>
+          <div>
+            <label for="reason">Reason</label>
+            <input id="reason" type="text" placeholder="Optional reason" />
+          </div>
+        </div>
+        <div class="balance-box">
+          <div class="balance-stats">
+            <span>Allocated: <strong id="balAllocated">15</strong>d</span>
+            <span>Used (Approved): <strong id="balUsed">0</strong>d</span>
+            <span>Pending: <strong id="balPending">0</strong>d</span>
+            <span>Remaining: <strong id="balRemaining">15</strong>d</span>
+            <span id="requestedDaysWrap" style="display:none">Selected: <strong id="requestedDays">0</strong> working day(s)</span>
+          </div>
+          <div id="policyNote" class="policy-note"></div>
+        </div>
+        <div style="margin-top:0.9rem">
+          <button type="submit">Submit Request</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2 id="listTitle">My Leave Requests</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Leave Type</th>
+            <th>Dates</th>
+            <th>Reason</th>
+            <th>Status</th>
+            <th>Decision</th>
+          </tr>
+        </thead>
+        <tbody id="requestsBody"></tbody>
+      </table>
+    </section>
+
+    <details class="policy-card">
+      <summary>Leave Policy &amp; Validation Rules (v1)</summary>
+      <ul>
+        <li><strong>Date Validation:</strong> End date cannot be earlier than start date.</li>
+        <li><strong>Overlap Prevention:</strong> Overlapping Pending or Approved requests for the same employee are blocked.</li>
+        <li><strong>Authorization:</strong> Only the assigned manager can approve or reject a Pending request; HR can view all organizational requests.</li>
+        <li><strong>Auditability:</strong> Every decision records the deciding user and timestamp.</li>
+      </ul>
+    </details>
+  </div>
+
+  <script>
+    const EMPLOYEE_ID = "11111111-1111-1111-1111-111111111111";
+    const MANAGER_ID  = "22222222-2222-2222-2222-222222222222";
+    const HR_ID       = "33333333-3333-3333-3333-333333333333";
+    const USER_NAMES = {
+      [EMPLOYEE_ID]: "Mahmudul Amin (Employee)",
+      [MANAGER_ID]:  "Team Manager",
+      [HR_ID]:       "HR Officer"
+    };
+    const STATUS_TEXT = ["Pending", "Approved", "Rejected"];
+    const LEAVE_POLICIES = {
+      Annual: { allocated: 15, note: "Annual Leave: 15 days/year • Carry-forward up to 5 days • Weekends excluded." },
+      Sick:   { allocated: 10, note: "Sick Leave: 10 days/year • No carry-forward • Medical note recommended for >2 days." },
+      Casual: { allocated: 5,  note: "Casual Leave: 5 days/year • No carry-forward • For short-notice personal time off." }
+    };
+    let myRequestsCache = [];
+
+    function countWorkingDays(startStr, endStr) {
+      if (!startStr || !endStr) return 0;
+      const start = new Date(startStr + "T00:00:00");
+      const end = new Date(endStr + "T00:00:00");
+      if (end < start) return 0;
+      let days = 0;
+      for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+        const day = d.getDay();
+        if (day !== 0 && day !== 6) days++;
+      }
+      return days;
+    }
+
+    function updateBalancePanel() {
+      const type = document.getElementById("leaveType").value;
+      const policy = LEAVE_POLICIES[type] || { allocated: 0, note: "" };
+      const ofType = myRequestsCache.filter(r => r.leaveType === type);
+      const used = ofType.filter(r => r.status === 1).reduce((s, r) => s + countWorkingDays(r.startDate, r.endDate), 0);
+      const pending = ofType.filter(r => r.status === 0).reduce((s, r) => s + countWorkingDays(r.startDate, r.endDate), 0);
+      const remaining = Math.max(0, policy.allocated - used - pending);
+
+      document.getElementById("balAllocated").textContent = policy.allocated;
+      document.getElementById("balUsed").textContent = used;
+      document.getElementById("balPending").textContent = pending;
+      document.getElementById("balRemaining").textContent = remaining;
+      document.getElementById("policyNote").textContent = policy.note;
+
+      const reqDays = countWorkingDays(document.getElementById("startDate").value, document.getElementById("endDate").value);
+      const wrap = document.getElementById("requestedDaysWrap");
+      wrap.style.display = reqDays > 0 ? "inline" : "none";
+      document.getElementById("requestedDays").textContent = reqDays;
+    }
+
+    const roleSelect = document.getElementById("roleSelect");
+    const employeeSection = document.getElementById("employeeSection");
+    const listTitle = document.getElementById("listTitle");
+    const requestsBody = document.getElementById("requestsBody");
+    const alertBox = document.getElementById("alertBox");
+
+    function showAlert(msg, type) {
+      alertBox.textContent = msg;
+      alertBox.className = `alert ${type}`;
+    }
+
+    function clearAlert() {
+      alertBox.className = "alert";
+      alertBox.textContent = "";
+    }
+
+    function currentHeaders() {
+      const role = roleSelect.value;
+      const userId = role === "Manager" ? MANAGER_ID : role === "HR" ? HR_ID : EMPLOYEE_ID;
+      return { "Content-Type": "application/json", "X-User-Id": userId, "X-User-Role": role };
+    }
+
+    async function loadRequests() {
+      const role = roleSelect.value;
+      employeeSection.style.display = role === "Employee" ? "block" : "none";
+      listTitle.textContent =
+        role === "Employee" ? "My Leave Requests" :
+        role === "Manager" ? "Assigned Leave Requests" :
+        "All Organizational Leave Requests";
+
+      const url =
+        role === "Employee" ? "/api/leave-requests/my" :
+        role === "Manager" ? "/api/leave-requests/assigned" :
+        "/api/leave-requests";
+
+      const res = await fetch(url, { headers: currentHeaders() });
+      const data = await res.json();
+      if (!res.ok) {
+        showAlert(data.error || "Failed to load requests.", "error");
+        return;
+      }
+      if (role === "Employee") {
+        myRequestsCache = data;
+        updateBalancePanel();
+      }
+
+      requestsBody.innerHTML = data.length === 0
+        ? `<tr><td colspan="6" style="color:var(--muted)">No leave requests found.</td></tr>`
+        : data.map(r => `
+          <tr>
+            <td>${USER_NAMES[r.employeeId] || r.employeeId.slice(0, 8)}</td>
+            <td>${r.leaveType}</td>
+            <td>${r.startDate} → ${r.endDate} <span class="meta">(${countWorkingDays(r.startDate, r.endDate)}d)</span></td>
+            <td>${r.reason || "-"}</td>
+            <td><span class="badge badge-${r.status}">${STATUS_TEXT[r.status]}</span></td>
+            <td>
+              ${role === "Manager" && r.status === 0 ? `
+                <div class="actions">
+                  <input id="cmt-${r.id}" class="comment-input" type="text" placeholder="Comment (optional)" />
+                  <button class="sm approve" onclick="decide('${r.id}', 'approve')">Approve</button>
+                  <button class="sm reject" onclick="decide('${r.id}', 'reject')">Reject</button>
+                </div>
+              ` : (r.decidedAtUtc
+                ? `<div>${USER_NAMES[r.decidedByUserId] || "Manager"}</div><div class="meta">${new Date(r.decidedAtUtc).toLocaleString()}${r.decisionComment ? ` • "${r.decisionComment}"` : ""}</div>`
+                : "-")}
+            </td>
+          </tr>
+        `).join("");
+    }
+
+    async function decide(id, action) {
+      clearAlert();
+      const commentInput = document.getElementById(`cmt-${id}`);
+      const comment = commentInput ? commentInput.value : "";
+      const res = await fetch(`/api/leave-requests/${id}/${action}`, {
+        method: "POST",
+        headers: currentHeaders(),
+        body: JSON.stringify({ comment: comment || (action === "approve" ? "Approved" : "Rejected") })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showAlert(data.error || "Action failed.", "error");
+        return;
+      }
+      showAlert(`Request ${action}d.`, "success");
+      await loadRequests();
+    }
+
+    document.getElementById("leaveForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAlert();
+      const res = await fetch("/api/leave-requests", {
+        method: "POST",
+        headers: currentHeaders(),
+        body: JSON.stringify({
+          assignedManagerId: MANAGER_ID,
+          leaveType: document.getElementById("leaveType").value,
+          startDate: document.getElementById("startDate").value,
+          endDate: document.getElementById("endDate").value,
+          reason: document.getElementById("reason").value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showAlert(data.error || "Failed to submit request.", "error");
+        return;
+      }
+      showAlert("Leave request submitted (Pending).", "success");
+      e.target.reset();
+      await loadRequests();
+    });
+
+    ["startDate", "endDate"].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener("change", updateBalancePanel);
+      el.addEventListener("click", () => el.showPicker?.());
+    });
+    document.getElementById("leaveType").addEventListener("change", updateBalancePanel);
+    roleSelect.addEventListener("change", () => { clearAlert(); loadRequests(); });
+    updateBalancePanel();
+    loadRequests();
+  </script>
+</body>
+</html>
