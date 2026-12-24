@@ -2,6 +2,10 @@
 
 A focused **Leave Request Management** module built in .NET following the **AWS AIDLC** workflow and **BMad**.
 
+## Screenshot
+
+![Leave Request Management UI](docs/screenshot.png)
+
 ## Project Structure
 
 - `src/LeaveManagement.Api/` — ASP.NET Core Web API (`net11.0`)
